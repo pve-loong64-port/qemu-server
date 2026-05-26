@@ -61,7 +61,7 @@ my $OVMF = {
             "$EDK2_FW_BASE/LOONGARCH_CODE.secboot.fd", "$EDK2_FW_BASE/LOONGARCH_VARS.ms.fd",
         ],
         default => [
-            "$EDK2_FW_BASE/LOONGARCH_VIRT_CODE.fd", "$EDK2_FW_BASE/LOONGARCH_VIRT_VARS.fd",
+            "$EDK2_FW_BASE/LOONGARCH_CODE.fd", "$EDK2_FW_BASE/LOONGARCH_VARS.fd",
         ],
     },
 };
