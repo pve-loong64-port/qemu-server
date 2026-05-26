@@ -56,6 +56,14 @@ my $OVMF = {
             "$EDK2_FW_BASE/AAVMF_CODE.fd", "$EDK2_FW_BASE/AAVMF_VARS.fd",
         ],
     },
+    loongarch64 => {
+        ms => [
+            "$EDK2_FW_BASE/LOONGARCH_CODE.secboot.fd", "$EDK2_FW_BASE/LOONGARCH_VARS.ms.fd",
+        ],
+        default => [
+            "$EDK2_FW_BASE/LOONGARCH_VIRT_CODE.fd", "$EDK2_FW_BASE/LOONGARCH_VIRT_VARS.fd",
+        ],
+    },
 };
 
 my $temporary_efidisk_dir = '/run/qemu-server/efidisk';
@@ -96,6 +104,20 @@ my sub get_ovmf_files($$$$) {
                 log_warn("requested EFI image with pre-enrolled-keys, but ignoring because"
                     . " $EDK2_FW_BASE/AAVMF_CODE.secboot.fd' file is missing - check that"
                     . " pve-edk2-firmware-aarch64 is correctly installed with version > 4.2025.05-2"
+                );
+                delete($efidisk->{'pre-enrolled-keys'});
+            }
+        }
+    } elsif ($arch eq 'loongarch64') {
+        if ($efidisk->{'pre-enrolled-keys'}) {
+            # FIXME: MAJOR VERSION: drop this check and expect that the secure-boot-enabled CODE
+            # image is present. pve-edk2-firmware-aarch64 <= 4.2025.05-2 didn't ship it.
+            if (file_exists("$EDK2_FW_BASE/LOONGARCH_CODE.secboot.fd")) {
+                $type = 'ms';
+            } else {
+                log_warn("requested EFI image with pre-enrolled-keys, but ignoring because"
+                    . " $EDK2_FW_BASE/LOONGARCH_CODE.secboot.fd' file is missing - check that"
+                    . " pve-edk2-firmware-loongarch is correctly installed with version > 4.2026.08-1+loong2"
                 );
                 delete($efidisk->{'pre-enrolled-keys'});
             }
