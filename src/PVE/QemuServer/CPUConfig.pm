@@ -688,7 +688,7 @@ sub print_cpu_device($conf, $arch, $id) {
     # FIXME: hot plugging other architectures like our unofficial aarch64 support?
     die "Hotplug of non x86_64 CPU not yet supported" if $arch ne 'x86_64';
 
-    my $kvm = $conf->{kvm} // is_native_arch($arch);
+    my $kvm = $conf->{kvm} // (is_native_arch($arch) && PVE::ProcFSTools::read_cpuinfo()->{hvm});
     my $cpu = get_default_cpu_type('x86_64', $kvm);
     if (my $cputype = $conf->{cpu}) {
         my $cpuconf = PVE::JSONSchema::parse_property_string('pve-vm-cpu-conf', $cputype)
