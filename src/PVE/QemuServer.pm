@@ -3002,7 +3002,10 @@ sub query_supported_cpu_flags {
 
     my $flags = {};
 
-    my $kvm_supported = defined(kvm_version()) && $arch eq $host_arch;
+    my $kvm_supported =
+        defined(kvm_version())
+        && $arch eq $host_arch
+        && $cpuinfo->{hvm};
     my $qemu_cmd = PVE::QemuServer::Helpers::get_command_for_arch($arch);
     my $qemu_binary_version = kvm_user_version($qemu_cmd);
     my $fakevmid = -1;
@@ -3170,7 +3173,7 @@ sub config_to_command {
 
     my $machine_type = PVE::QemuServer::Machine::get_vm_machine($conf, $forcemachine);
     my $machine_version = extract_version($machine_type, $kvmver);
-    $kvm //= 1 if is_native_arch($arch);
+    $kvm //= 1 if (is_native_arch($arch) && $cpuinfo->{hvm});
 
     $machine_version =~ m/(\d+)\.(\d+)/;
     my ($machine_major, $machine_minor) = ($1, $2);
