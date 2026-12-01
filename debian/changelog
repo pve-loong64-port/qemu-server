@@ -1,3 +1,9 @@
+qemu-server (9.2.24+loong1+lats1) trixie; urgency=medium
+
+  * add experimental LATS support.
+
+ -- Kaiyang Wu <wukaiyang@loongfans.cn>  Tue, 01 Dec 2026 09:21:39 +0100
+
 qemu-server (9.2.24+loong1) trixie; urgency=medium
 
   * add loongarch64 secure boot OVMF firmware support. 
