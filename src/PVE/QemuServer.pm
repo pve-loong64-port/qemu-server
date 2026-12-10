@@ -66,6 +66,7 @@ use PVE::QemuServer::CPUConfig qw(
     print_cpu_device
     get_cpu_options
     get_cpu_bitness
+    is_lats_supported
     is_native_arch
     get_amd_sev_object
     get_intel_tdx_object
@@ -3178,6 +3179,10 @@ sub config_to_command {
 
     $lats //= 1 if ($host_arch eq 'loongarch64' && $arch eq 'x86_64');
 
+    if ($lats && !is_lats_supported($host_arch)) {
+        die "LATS requires LSX, LASX, and LBT_X86 CPU extensions";
+    }
+
     my $kvm_binary = PVE::QemuServer::Helpers::get_command_for_arch($arch, $lats);
     my $kvmver = kvm_user_version($kvm_binary);
 
@@ -5628,6 +5633,19 @@ sub vm_start_nolock {
                 'nets-host-mtu' => $nets_host_mtu,
             },
         );
+
+        my $host_arch = get_host_arch();
+        my $arch = PVE::QemuServer::Helpers::get_vm_arch($conf);
+        my $lats = $conf->{lats};
+
+        $lats //= 1 if ($host_arch eq 'loongarch64' && $arch eq 'x86_64');
+
+        if ($lats && is_lats_supported($host_arch)) {
+            # Turn off store fill buffer for LATS HAMT
+            open(my $fh, '>', "/sys/kernel/debug/loongarch/sfb_state") or die "$!\n";
+            print $fh "0";
+            close $fh;
+        }
 
         my $memory = get_current_memory($conf->{memory});
         $start_timeout = $params->{timeout} // config_aware_timeout($conf, $memory, $resume);

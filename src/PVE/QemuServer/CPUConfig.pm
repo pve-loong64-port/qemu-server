@@ -20,6 +20,7 @@ our @EXPORT_OK = qw(
     print_cpu_device
     get_cpu_options
     get_cpu_bitness
+    is_lats_supported
     is_native_arch
     get_amd_sev_object
     get_intel_tdx_object
@@ -1297,6 +1298,19 @@ sub get_amd_sev_object($amd_sev, $bios) {
     $sev_mem_object .= ',policy=' . sprintf("%#x", $policy);
     $sev_mem_object .= ',kernel-hashes=on' if ($amd_sev_conf->{'kernel-hashes'});
     return $sev_mem_object;
+}
+
+sub is_lats_supported($arch) {
+    if ($arch ne 'loongarch64') {
+        return 0;
+    }
+
+    my $loongarch_caps = get_hw_capabilities->{'loongarch-caps'};
+    if ($loongarch_caps->{'lsx'} && $loongarch_caps->{'lasx'} && $loongarch_caps->{'lbt_x86'}) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
 
 sub get_quote_generation_socket($conf) {
