@@ -48,6 +48,9 @@ typedef struct {
 
 typedef struct {
     bool ptw;
+    bool lsx;
+    bool lasx;
+    bool lbt_x86;
 } cpu_caps_loongarch_t;
 
 static inline void cpu_vendor(char vendor[13]) {
@@ -177,6 +180,9 @@ void query_cpu_capabilities_arm(cpu_caps_arm_t *res) {
 void query_cpu_capabilities_loongarch(cpu_caps_loongarch_t *res) {
     unsigned long hwcaps = getauxval(AT_HWCAP);
     res->ptw = (hwcaps & HWCAP_LOONGARCH_PTW);
+    res->lsx = (hwcaps & HWCAP_LOONGARCH_LSX);
+    res->lasx = (hwcaps & HWCAP_LOONGARCH_LASX);
+    res->lbt_x86 = (hwcaps & HWCAP_LOONGARCH_LBT_X86);
 }
 #endif
 
@@ -278,10 +284,16 @@ int main() {
     ret = fprintf(file,
             " \"loongarch-caps\": {"
             " \"vendor\": \"%s\","
-            " \"ptw\": %s"
+            " \"ptw\": %s,"
+            " \"lsx\": %s,"
+            " \"lasx\": %s,"
+            " \"lbt_x86\": %s"
             " }",
             vendor,
-            caps_loongarch.ptw ? "true" : "false"
+            caps_loongarch.ptw ? "true" : "false",
+            caps_loongarch.lsx ? "true" : "false",
+            caps_loongarch.lasx ? "true" : "false",
+            caps_loongarch.lbt_x86 ? "true" : "false"
             );
     if (ret < 0) {
         eprintf("Error writing to file '" OUTPUT_PATH "': %s\n", strerror(errno));
